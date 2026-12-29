@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>管家式智慧打包清單</title>
+  <style>
+    :root {
+      --bg-cream: #fffdf7;
+      --paper: #ffffff;
+      --lavender: #ede6fa;
+      --lavender-deep: #6e59a5;
+      --tiffany: #d9f2f0;
+      --tiffany-deep: #1f8a85;
+      --sun-yellow: #fff3cc;
+      --peach: #ffe8de;
+      --ink: #2f2d3a;
+      --muted: #6c687d;
+      --border: #e6dff5;
+      --shadow: 0 10px 26px rgba(110, 89, 165, 0.10);
+      --radius-lg: 26px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Huninn", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(circle at 10% 8%, var(--tiffany) 0%, transparent 32%),
+        radial-gradient(circle at 90% 10%, var(--lavender) 0%, transparent 34%),
+        radial-gradient(circle at 80% 88%, var(--sun-yellow) 0%, transparent 30%),
+        radial-gradient(circle at 14% 84%, var(--peach) 0%, transparent 28%);
+      line-height: 1.6;
+      padding: 26px 16px 68px;
+    }
+
+    .app { max-width: 1120px; margin: 0 auto; }
+
+    header.hero {
+      background: linear-gradient(125deg, #ffffff 0%, var(--tiffany) 48%, var(--lavender) 100%);
+      border: 2.5px solid #ffffff;
+      border-radius: 30px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow), 0 0 0 2px var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header.hero::before {
+      content: "";
+      position: absolute;
+      top: -36px;
+      right: -24px;
+      width: 140px;
+      height: 140px;
+      background: rgba(255, 243, 204, 0.65);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    header.hero > * { position: relative; z-index: 1; }
+    header.hero h1 { margin: 0 0 6px; font-size: 1.8rem; color: var(--lavender-deep); letter-spacing: 0.03em; }
+    header.hero p { margin: 0; color: #4f4b61; font-size: 0.96rem; font-weight: 500; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    button {
+      border: 2px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(110, 89, 165, 0.14);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: var(--sun-yellow);
+      border-color: #f0d788;
+      box-shadow: 0 5px 0 rgba(110, 89, 165, 0.14);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--tiffany-deep), var(--lavender-deep));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 0 rgba(53, 41, 92, 0.22);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 1.2rem;
+      color: var(--lavender-deep);
+      display: inline-block;
+      background: linear-gradient(180deg, transparent 58%, var(--sun-yellow) 58%);
+      padding: 0 6px 2px;
+    }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.88rem; font-weight: 700; color: var(--muted); }
+
+    input[type="date"], input[type="number"], input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #fdfcff;
+      color: var(--ink);
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--tiffany-deep);
+      box-shadow: 0 0 0 3px var(--tiffany);
+    }
+
+    .mode-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--border);
+      background: #faf9fd;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+
+    .pill.active {
+      background: var(--tiffany);
+      border-color: var(--tiffany-deep);
+      color: var(--tiffany-deep);
+      box-shadow: 0 3px 0 rgba(31, 138, 133, 0.2);
+    }
+
+    .weather-box {
+      margin-top: 18px;
+      padding: 16px 20px;
+      border-radius: 20px;
+      background: linear-gradient(95deg, var(--sun-yellow) 0%, var(--tiffany) 52%, var(--lavender) 100%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border: 2px solid #ffffff;
+    }
+
+    .weather-badges { display: flex; flex-wrap: wrap; gap: 8px; font-weight: 700; font-size: 0.92rem; }
+    .badge { background: rgba(255, 255, 255, 0.92); color: var(--lavender-deep); padding: 6px 14px; border-radius: 999px; }
+
+    .meal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .meal-table-scroll {
+      max-height: 460px;
+      overflow-y: auto;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      background: #fff;
+    }
+
+    .meal-row {
+      display: grid;
+      grid-template-columns: 34px 1.25fr 1.55fr 1.1fr 0.9fr;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+
+    .meal-row.header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--lavender);
+      color: var(--lavender-deep);
+      font-weight: 700;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .meal-row:nth-child(even):not(.header) { background: #fbfaff; }
+    .meal-row.selected-row { background: #eef9f8 !important; }
+
+    .meal-add {
+      display: grid;
+      grid-template-columns: 1.1fr 1.4fr 0.9fr 0.9fr 0.9fr auto;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 2px dashed var(--border);
+      align-items: center;
+    }
+
+    .clothes-config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .clothes-item-card {
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 15px;
+      background: #fdfcff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .clothes-item-card.checked {
+      background: #f2fbfa;
+      border-color: var(--tiffany-deep);
+    }
+
+    .clothes-main-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clothes-sub-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--lavender-deep);
+      padding-left: 24px;
+      cursor: pointer;
+    }
+
+    .clothes-qty-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding-left: 24px;
+    }
+
+    /* 行李箱分區勾選區 */
+    .luggage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .luggage-cat-box {
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 16px 18px;
+      background: #fdfcff;
+    }
+
+    .luggage-cat-box h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      padding: 8px 14px;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .luggage-cat-box.cat-travel h3 { background: var(--lavender); color: var(--lavender-deep); }
+    .luggage-cat-box.cat-camping h3 { background: var(--tiffany); color: var(--tiffany-deep); }
+    .luggage-cat-box.cat-water h3 { background: var(--sun-yellow); color: #8c6a12; }
+
+    .floor-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #efeaf8;
+      color: var(--lavender-deep);
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .output-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+
+    .section-box {
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 20px;
+      background: #ffffff;
+      box-shadow: 0 6px 16px rgba(110, 89, 165, 0.06);
+    }
+
+    .section-box.floor-4 h3 { background: var(--peach); color: #a15235; }
+    .section-box.floor-3 h3 { background: var(--lavender); color: var(--lavender-deep); }
+    .section-box.floor-2 h3 { background: var(--tiffany); color: var(--tiffany-deep); }
+    .section-box.floor-1 h3 { background: var(--sun-yellow); color: #8c6a12; }
+
+    .section-box h3 { margin: 0 0 12px; font-size: 1.04rem; padding: 8px 14px; border-radius: 14px; }
+    .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 6px 4px; font-size: 0.93rem; cursor: pointer; }
+    .check-item input:checked + span { text-decoration: line-through; color: var(--muted); }
+    .note { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.91rem; border: 2px solid var(--border); border-radius: 18px; overflow: hidden; }
+    th, td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+    th { background: var(--lavender); color: var(--lavender-deep); font-weight: 700; text-align: center; }
+    td.num { text-align: center; font-weight: 700; color: var(--tiffany-deep); }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: #fbfaff; }
+
+    .luggage-add-row {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 2px dashed var(--border);
+      align-items: center;
+    }
+
+    .grocery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .grocery-box {
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      background: #fdfcff;
+    }
+
+    .grocery-box h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      padding: 7px 12px;
+      border-radius: 12px;
+    }
+
+    .grocery-box.pantry h3 { background: var(--tiffany); color: var(--tiffany-deep); }
+    .grocery-box.tobuy h3 { background: var(--peach); color: #a15235; }
+
+    .print-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 2px;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+    .print-check-item .box-symbol {
+      font-size: 1.05rem;
+      line-height: 1;
+      color: var(--lavender-deep);
+    }
+
+    .pantry-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pantry-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.88rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pantry-chip.in-home {
+      background: var(--tiffany);
+      border-color: var(--tiffany-deep);
+      color: var(--tiffany-deep);
+      font-weight: 700;
+    }
+
+    @media (max-width: 820px) {
+      .meal-add { grid-template-columns: 1fr 1fr; }
+      .meal-row { grid-template-columns: 30px 1fr; }
+      .meal-row.header { display: none; }
+      .meal-row > span, .meal-row > input[type="text"] { grid-column: 2 / -1; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .meal-add, .meal-toolbar, .clothes-config-grid, #meal-table-container, #luggage-select-card, .pantry-chips { display: none !important; }
+      .card, .section-box { box-shadow: none; break-inside: avoid; border-style: solid; }
+      .meal-table-scroll { max-height: none; overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div>
+        <h1>管家式智慧打包清單</h1>
+        <p>輸入時間、天數、地點與形式，整合露營菜色、衣物總表與行李箱分區細項</p>
+      </div>
+      <div class="toolbar">
+        <button id="btn-generate" class="primary">整合產出清單</button>
+        <button id="btn-export">匯出 JSON</button>
+        <button id="btn-print">列印 / 存 PDF</button>
+        <button id="btn-reset">重設預設</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. 行程基本設定</h2>
+      <div class="grid-4">
+        <label class="field">出發日期 <input type="date" id="start-date" value="2027-01-01" /></label>
+        <label class="field">天數 <input type="number" id="days" min="1" max="14" value="3" /></label>
+        <label class="field">
+          地點（可選或自訂）
+          <input type="text" id="location" list="loc-list" value="高雄市那瑪夏區" />
+          <datalist id="loc-list">
+            <option value="高雄市那瑪夏區"></option>
+            <option value="屏東縣恆春/墾丁"></option>
+            <option value="台東縣池上鄉"></option>
+            <option value="南投縣魚池鄉"></option>
+            <option value="台南市安平區"></option>
+            <option value="日本大阪/京都"></option>
+            <option value="馬來西亞檳城/蘭卡威"></option>
+          </datalist>
+        </label>
+        <label class="field">
+          家庭人數基準
+          <select id="group-mode">
+            <option value="family4" selected>媽咪＋爸比＋哥哥＋妹妹（4人）</option>
+            <option value="couple">大人 2 人</option>
+            <option value="custom">自訂／團集會支援</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="mode-pills" role="group" aria-label="出遊形式">
+        <div class="pill" data-mode="travel"><input type="checkbox" id="mode-travel" /> 旅遊</div>
+        <div class="pill active" data-mode="camping"><input type="checkbox" id="mode-camping" checked /> 露營</div>
+        <div class="pill" data-mode="water"><input type="checkbox" id="mode-water" /> 玩水</div>
+      </div>
+
+      <div class="weather-box" id="weather-box">
+        <div>
+          <strong id="weather-title">氣候估算載入中…</strong>
+          <div class="note" id="weather-note">若在即時預報範圍內會自動同步，否則依月份與山海地形估算。</div>
+        </div>
+        <div class="weather-badges">
+          <span class="badge" id="w-climate">氣候：—</span>
+          <span class="badge" id="w-temp">溫度：—</span>
+          <span class="badge" id="w-rain">降雨機率：—</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="camping-meals-card">
+      <h2>2. 露營餐點勾選表（勾選後可備註餐次）</h2>
+      <div class="note" style="margin-bottom:12px;">已匯入「露營快速出餐菜色清單.xlsx」共 78 道菜色，可直接搜尋、依餐別篩選、勾選並備註餐次。</div>
+
+      <div class="meal-toolbar">
+        <div class="mode-pills" id="meal-filter-bar" style="margin-top:0;">
+          <button type="button" class="pill active" data-cat="all">全部 (78)</button>
+          <button type="button" class="pill" data-cat="早餐">早餐</button>
+          <button type="button" class="pill" data-cat="午晚餐">午晚餐</button>
+          <button type="button" class="pill" data-cat="點心">點心</button>
+          <button type="button" class="pill" data-cat="selected">只看已選</button>
+        </div>
+        <input type="text" id="meal-search" placeholder="搜尋菜名或食材…" style="max-width:240px;" />
+      </div>
+
+      <div class="meal-table-scroll" id="meal-table-container">
+        <div class="meal-row header">
+          <span>選</span>
+          <span>餐別 / 菜名</span>
+          <span>主要食材</span>
+          <span>調味料／備註</span>
+          <span>餐次備註</span>
+        </div>
+        <div id="meal-list"></div>
+      </div>
+
+      <div class="meal-add">
+        <input type="text" id="new-meal-name" placeholder="臨時新增菜色名稱" />
+        <input type="text" id="new-meal-ing" placeholder="主要食材" />
+        <input type="text" id="new-meal-sauce" placeholder="調味料／醬料（選填）" />
+        <select id="new-meal-cat">
+          <option value="早餐">早餐</option>
+          <option value="午晚餐" selected>午晚餐</option>
+          <option value="點心">點心</option>
+        </select>
+        <select id="new-meal-slot">
+          <option value="">— 選擇餐次 —</option>
+          <option value="D1早餐">D1早餐</option>
+          <option value="D1午餐">D1午餐</option>
+          <option value="D1晚餐">D1晚餐</option>
+          <option value="D2早餐">D2早餐</option>
+          <option value="D2午餐">D2午餐</option>
+          <option value="D2晚餐">D2晚餐</option>
+          <option value="D3早餐">D3早餐</option>
+          <option value="D3午餐">D3午餐</option>
+          <option value="D3晚餐">D3晚餐</option>
+          <option value="點心">點心</option>
+        </select>
+        <button type="button" class="primary" id="btn-add-meal">新增菜色</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. 選擇衣物類選項</h2>
+      <div class="note" style="margin-bottom:14px;">勾選需要攜帶的品項；衣服、褲子、內衣＋內褲、襪子會自動依「天數」帶入數量，勾選「多備一件」會再自動加 1。</div>
+      <div class="clothes-config-grid" id="clothes-config"></div>
+
+      <div style="margin-top:20px;">
+        <h3 style="margin:0 0 10px;color:var(--lavender-deep);font-size:1.05rem;">媽、爸、哥、妹衣物數量總表</h3>
+        <div id="clothes-summary-table"></div>
+      </div>
+    </section>
+
+    <section class="card" id="luggage-select-card">
+      <h2>4. 行李箱分區細項勾選（旅遊通用型／露營用品／玩水類）</h2>
+      <div class="note" style="margin-bottom:14px;">依類別分區逐一勾選這次要帶的細項；下方「最後整合總清單」會自動依照行李箱 3樓 → 2樓 → 1樓 順序排列。</div>
+      <div class="luggage-grid" id="luggage-config"></div>
+      <div class="luggage-add-row">
+        <select id="new-lug-floor">
+          <option value="1樓">1樓</option>
+          <option value="2樓">2樓</option>
+          <option value="3樓" selected>3樓</option>
+          <option value="4樓">4樓</option>
+        </select>
+        <input type="text" id="new-lug-name" placeholder="額外新增物品名稱（例如：雨衣、暖暖包、野餐墊）" />
+        <button type="button" class="primary" id="btn-add-lug">額外新增物品</button>
+      </div>
+      <div id="custom-lug-list" class="mode-pills" style="margin-top:10px;"></div>
+    </section>
+
+    <section class="card">
+      <h2>5. 列印版-最後整合總清單（依樓層順序排列）</h2>
+      <div class="note" style="margin-bottom:14px;">勾選後的細項已依「3樓 → 2樓 → 1樓」分層整理，可直接打勾確認裝箱進度。</div>
+      <div class="output-grid" id="checklist-output"></div>
+    </section>
+
+    <section class="card">
+      <h2>6. 本次已選菜單與食材總表</h2>
+      <div class="note" style="margin-bottom:12px;">依 D1早餐／D1午餐／D1晚餐／點心／D2早餐／D2午餐／D2晚餐／點心／D3早餐／D3午餐／D3晚餐 順序排列；未填寫標準餐次的項目列於最後。</div>
+      <div id="menu-table-wrap"></div>
+
+      <div style="margin-top:24px;padding-top:18px;border-top:2px dashed var(--border);">
+        <h3 style="margin:0 0 8px;color:var(--lavender-deep);font-size:1.1rem;">採買食材清單（勾選家中現有，未勾選自動列為需去採買）</h3>
+        <div class="note" style="margin-bottom:10px;">調味料固定包含：醬油、糖、鹽、油、味霖、昆布、香菇、辣椒、胡椒。</div>
+        <div id="pantry-checklist-wrap"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const LOC_COORDS = {
+      "高雄市那瑪夏區": { lat: 23.26, lon: 120.69, type: "mountain" },
+      "屏東縣恆春/墾丁": { lat: 22.00, lon: 120.74, type: "coast" },
+      "台東縣池上鄉": { lat: 23.12, lon: 121.22, type: "valley" },
+      "南投縣魚池鄉": { lat: 23.89, lon: 120.93, type: "mountain" },
+      "台南市安平區": { lat: 23.00, lon: 120.16, type: "coast" },
+      "日本大阪/京都": { lat: 34.69, lon: 135.50, type: "city" },
+      "馬來西亞檳城/蘭卡威": { lat: 5.41, lon: 100.33, type: "tropical" }
+    };
+
+    const EXCEL_MEALS = [{"id": "xl_1", "code": "1", "name": "火腿起司蛋熱壓吐司", "category": "早餐", "ingredients": "吐司、火腿片、起司片、蛋", "sauce": "奶油（抹烤盤用）、黑胡椒", "tip": "用熱壓吐司機 3 分鐘出爐；沒有機器用平底鍋煎蛋夾起來也超快。", "slot": "", "checked": false}, {"id": "xl_2", "code": "2", "name": "玉米濃湯", "category": "早餐", "ingredients": "玉米醬罐頭、牛奶、蛋", "sauce": "鹽、黑胡椒、奶油", "tip": "直接用罐頭加熱水與牛奶，打顆蛋花，暖胃又零失敗。", "slot": "", "checked": false}, {"id": "xl_3", "code": "3", "name": "燒肉起司吐司", "category": "早餐", "ingredients": "豬肉片、蛋、吐司、起司片", "sauce": "", "tip": "", "slot": "", "checked": false}, {"id": "xl_4", "code": "4", "name": "玉米起司蛋餅", "category": "早餐", "ingredients": "蛋、地瓜粉+中筋麵粉、玉米粒、起司片", "sauce": "醬油膏、胡椒鹽、油、鹽", "tip": "", "slot": "", "checked": false}, {"id": "xl_5", "code": "5", "name": "鮪魚玉米蛋吐司", "category": "早餐", "ingredients": "吐司、鮪魚罐頭、玉米罐頭、蛋", "sauce": "美乃滋、黑胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_6", "code": "6", "name": "培根起司貝果", "category": "早餐", "ingredients": "貝果、培根、起司片、生菜", "sauce": "黑胡椒、奶油", "tip": "", "slot": "", "checked": false}, {"id": "xl_7", "code": "7", "name": "總匯抓餅／蛋餅", "category": "早餐", "ingredients": "冷凍抓餅／蛋餅皮、蛋、起司片、火腿／肉鬆", "sauce": "醬油膏、胡椒鹽", "tip": "", "slot": "", "checked": false}, {"id": "xl_8", "code": "8", "name": "法式吐司", "category": "早餐", "ingredients": "厚片吐司、蛋、牛奶", "sauce": "奶油、蜂蜜／楓糖漿", "tip": "", "slot": "", "checked": false}, {"id": "xl_9", "code": "9", "name": "奶油炒蛋＋德式香腸", "category": "早餐", "ingredients": "蛋、德式香腸、小番茄", "sauce": "奶油、鹽、黑胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_10", "code": "10", "name": "起司歐姆蛋捲", "category": "早餐", "ingredients": "蛋、牛奶、起司絲、洋蔥碎、蘑菇片", "sauce": "奶油、鹽、黑胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_11", "code": "11", "name": "海苔肉鬆飯糰", "category": "早餐", "ingredients": "白飯、海苔片、肉鬆、玉米粒", "sauce": "少許香油／鹽", "tip": "", "slot": "", "checked": false}, {"id": "xl_12", "code": "12", "name": "皮蛋瘦肉粥", "category": "早餐", "ingredients": "白飯、皮蛋、豬肉片／肉鬆、青蔥", "sauce": "鹽、白胡椒、香油", "tip": "", "slot": "", "checked": false}, {"id": "xl_13", "code": "13", "name": "蔬菜清粥＋配菜", "category": "早餐", "ingredients": "白飯、地瓜丁／紅蘿蔔丁、肉鬆／麵筋／脆瓜罐頭", "sauce": "鹽（可省略）", "tip": "", "slot": "", "checked": false}, {"id": "xl_14", "code": "14", "name": "燻雞起司可頌", "category": "早餐", "ingredients": "可頌麵包、燻雞肉絲、起司片、小黃瓜片", "sauce": "蜂蜜芥末醬／美乃滋", "tip": "", "slot": "", "checked": false}, {"id": "xl_15", "code": "15", "name": "蘋果肉桂熱壓吐司", "category": "早餐", "ingredients": "吐司、蘋果切片、起司片／奶油", "sauce": "肉桂粉、少許糖", "tip": "", "slot": "", "checked": false}, {"id": "xl_16", "code": "16", "name": "花生香蕉厚片", "category": "早餐", "ingredients": "厚片吐司、香蕉切片", "sauce": "顆粒花生醬", "tip": "", "slot": "", "checked": false}, {"id": "xl_17", "code": "17", "name": "水果優格杯", "category": "早餐", "ingredients": "無糖／原味優格、綜合堅果、季節水果（如藍莓／香蕉）", "sauce": "蜂蜜", "tip": "", "slot": "", "checked": false}, {"id": "xl_18", "code": "18", "name": "牛奶燕麥粥", "category": "早餐", "ingredients": "即食燕麥片、牛奶、堅果／葡萄乾", "sauce": "蜂蜜／少量黑糖", "tip": "", "slot": "", "checked": false}, {"id": "xl_19", "code": "19", "name": "簡易鬆餅", "category": "早餐", "ingredients": "鬆餅粉、蛋、牛奶", "sauce": "奶油、蜂蜜／果醬", "tip": "", "slot": "", "checked": false}, {"id": "xl_20", "code": "20", "name": "起司火腿饅頭夾蛋", "category": "早餐", "ingredients": "饅頭、蛋、火腿、起司片", "sauce": "胡椒鹽／醬油膏", "tip": "", "slot": "", "checked": false}, {"id": "xl_21", "code": "21", "name": "鮮蔬乳酪抹醬吐司", "category": "早餐", "ingredients": "吐司／法國麵包、小番茄、酪梨或小黃瓜", "sauce": "奶油乳酪（Cream Cheese）、黑胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_22", "code": "22", "name": "南瓜濃湯＋麵包丁", "category": "早餐", "ingredients": "南瓜泥（可用調理包或蒸熟）、牛奶、吐司切丁", "sauce": "奶油、鹽、黑胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_23", "code": "23", "name": "照燒雞肉口袋餅", "category": "早餐", "ingredients": "口袋餅（Pita）、雞肉片、美生菜、小番茄", "sauce": "照燒醬", "tip": "", "slot": "", "checked": false}, {"id": "xl_24", "code": "24", "name": "義式番茄烘蛋（迷你版）", "category": "早餐", "ingredients": "蛋、小番茄、起司絲、洋蔥碎", "sauce": "鹽、黑胡椒、義式香料", "tip": "", "slot": "", "checked": false}, {"id": "xl_26", "code": "26", "name": "雜燴麵", "category": "午晚餐", "ingredients": "乾香菇、火鍋料、丸、高麗菜、洋蔥、金針菇、豬肉片、麵", "sauce": "醬油、胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_27", "code": "27", "name": "香煎五花肉", "category": "午晚餐", "ingredients": "醃製五花肉", "sauce": "蒜", "tip": "", "slot": "", "checked": false}, {"id": "xl_28", "code": "28", "name": "香煎雞腿排", "category": "午晚餐", "ingredients": "醃製雞腿排", "sauce": "蒜", "tip": "", "slot": "", "checked": false}, {"id": "xl_29", "code": "29", "name": "麻油米血", "category": "午晚餐", "ingredients": "米血、杏孢菇", "sauce": "薑、麻油、糖、醬油", "tip": "", "slot": "", "checked": false}, {"id": "xl_30", "code": "30", "name": "一鍋到底咖哩烏龍麵", "category": "午晚餐", "ingredients": "冷凍烏龍麵、豬肉片／雞腿肉、洋蔥、玉米筍、紅蘿蔔", "sauce": "咖哩塊、水", "tip": "先炒香洋蔥與肉，加水與菜煮滾，放咖哩塊與烏龍麵拌勻即可，不用洗很多碗。", "slot": "", "checked": false}, {"id": "xl_31", "code": "31", "name": "日式醬燒豬肉蓋飯", "category": "午晚餐", "ingredients": "白飯（即食微波飯包或在家煮好冷藏）、豬肉片、洋蔥、青蔥", "sauce": "醬油、味霖、糖（可事先調成一小瓶）", "tip": "洋蔥炒軟下肉片，淋上特調醬汁收汁，直接鋪在飯上就是一道主餐。", "slot": "", "checked": false}, {"id": "xl_32", "code": "32", "name": "乾拌麵＋燙青菜", "category": "午晚餐", "ingredients": "關廟麵／快煮麵、高麗菜／空心菜、蛋", "sauce": "麻醬包／肉燥包、醬油膏", "tip": "一鍋水煮滾，先燙菜撈起，同鍋水直接煮麵，最後煎個半熟蛋放上去。", "slot": "", "checked": false}, {"id": "xl_33", "code": "33", "name": "肉燥乾拌烏龍麵", "category": "午晚餐", "ingredients": "冷凍烏龍麵、青菜（如小白菜）、半熟蛋、青蔥", "sauce": "肉燥包／肉燥罐頭、烏醋", "tip": "", "slot": "", "checked": false}, {"id": "xl_34", "code": "34", "name": "麻醬鮮蔬冷麵／溫麵", "category": "午晚餐", "ingredients": "關廟麵／快煮麵、小黃瓜絲、紅蘿蔔絲、雞胸肉絲", "sauce": "市售麻醬包、少許香油", "tip": "", "slot": "", "checked": false}, {"id": "xl_35", "code": "35", "name": "鮮蝦蒜香清炒義大利麵", "category": "午晚餐", "ingredients": "義大利麵（或快煮直麵）、蝦仁、蒜末、小番茄、九層塔", "sauce": "橄欖油、鹽、黑胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_36", "code": "36", "name": "番茄肉醬義大利麵", "category": "午晚餐", "ingredients": "義大利麵、絞肉、洋蔥、蘑菇", "sauce": "市售番茄肉醬罐頭、黑胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_37", "code": "37", "name": "奶油培根菇菇燉飯", "category": "午晚餐", "ingredients": "白飯、培根、鴻喜菇／蘑菇、洋蔥、起司絲", "sauce": "牛奶／鮮奶油、奶油、黑胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_38", "code": "38", "name": "泡菜豬肉炒飯", "category": "午晚餐", "ingredients": "白飯、豬肉片、韓式泡菜、蛋、青蔥", "sauce": "泡菜汁、少許醬油／香油", "tip": "", "slot": "", "checked": false}, {"id": "xl_39", "code": "39", "name": "鮭魚毛豆炒飯", "category": "午晚餐", "ingredients": "白飯、鮭魚（熟食或罐頭）、冷凍毛豆、蛋", "sauce": "鹽、黑胡椒、醬油", "tip": "", "slot": "", "checked": false}, {"id": "xl_40", "code": "40", "name": "親子丼", "category": "午晚餐", "ingredients": "白飯、雞腿肉丁、洋蔥絲、蛋、青蔥", "sauce": "醬油、味霖、糖（或日式丼飯醬汁）", "tip": "", "slot": "", "checked": false}, {"id": "xl_41", "code": "41", "name": "牛肉壽喜燒蓋飯", "category": "午晚餐", "ingredients": "白飯、牛肉片、洋蔥絲、金針菇", "sauce": "壽喜燒醬汁、水", "tip": "", "slot": "", "checked": false}, {"id": "xl_42", "code": "42", "name": "蔬菜海鮮湯烏龍", "category": "午晚餐", "ingredients": "冷凍烏龍麵、蛤蜊／蝦仁、高麗菜、玉米筍、蛋", "sauce": "昆布高湯粉／柴魚粉、鹽", "tip": "", "slot": "", "checked": false}, {"id": "xl_43", "code": "43", "name": "韓式辣炒年糕", "category": "午晚餐", "ingredients": "韓式年糕、魚板片、高麗菜、洋蔥、起司片", "sauce": "韓式辣醬、糖", "tip": "", "slot": "", "checked": false}, {"id": "xl_44", "code": "44", "name": "泡菜豬肉拉麵", "category": "午晚餐", "ingredients": "韓式拉麵／泡麵、韓式泡菜、豬肉片、蛋、起司片", "sauce": "內附調味包", "tip": "", "slot": "", "checked": false}, {"id": "xl_45", "code": "45", "name": "剝皮辣椒雞肉麵線", "category": "午晚餐", "ingredients": "麵線／細麵、雞腿肉塊、剝皮辣椒罐頭、高麗菜", "sauce": "剝皮辣椒湯汁、米酒", "tip": "", "slot": "", "checked": false}, {"id": "xl_46", "code": "46", "name": "泰式打拋豬蓋飯", "category": "午晚餐", "ingredients": "白飯、豬絞肉、小番茄、九層塔、蛋", "sauce": "市售打拋醬、魚露／醬油", "tip": "", "slot": "", "checked": false}, {"id": "xl_47", "code": "47", "name": "炒泡麵", "category": "午晚餐", "ingredients": "泡麵、肉片、高麗菜、紅蘿蔔絲", "sauce": "沙茶醬、醬油、烏醋", "tip": "", "slot": "", "checked": false}, {"id": "xl_48", "code": "48", "name": "起司燻雞墨西哥捲餅", "category": "午晚餐", "ingredients": "墨西哥捲餅皮、燻雞肉／煎雞腿、生菜、起司絲", "sauce": "莎莎醬／美乃滋／凱薩醬", "tip": "", "slot": "", "checked": false}, {"id": "xl_49", "code": "49", "name": "蔥爆豬肉捲餅", "category": "午晚餐", "ingredients": "蔥抓餅皮、豬肉片、青蔥段、小黃瓜", "sauce": "甜麵醬／醬油膏", "tip": "", "slot": "", "checked": false}, {"id": "xl_50", "code": "50", "name": "絲瓜蛤蜊麵線", "category": "午晚餐", "ingredients": "麵線、絲瓜切片、蛤蜊、薑絲", "sauce": "鹽、米酒、香油", "tip": "", "slot": "", "checked": false}, {"id": "xl_51", "code": "51", "name": "香菇雞湯麵", "category": "午晚餐", "ingredients": "快煮麵、雞腿肉塊、乾香菇（或鮮香菇）、青江菜", "sauce": "鹽、米酒、白胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_52", "code": "52", "name": "鮮蝦鮪魚溫沙拉", "category": "午晚餐", "ingredients": "綜合生菜、熟蝦仁／鮪魚罐頭、玉米粒、小番茄、水煮蛋", "sauce": "和風醬／胡麻醬", "tip": "", "slot": "", "checked": false}, {"id": "xl_53", "code": "53", "name": "萬能暖身火鍋", "category": "午晚餐", "ingredients": "火鍋肉片、高麗菜、玉米筍、蘑菇、火鍋料、冬粉／王子麵", "sauce": "火鍋湯底包（如：味增、昆布、番茄）", "tip": "露營最省事的晚餐！把白天的剩菜全部丟進去煮，吃完還能加蛋煮雜炊。", "slot": "", "checked": false}, {"id": "xl_54", "code": "54", "name": "奶油蒜香炒野菇", "category": "午晚餐", "ingredients": "鴻喜菇／杏鮑菇／蘑菇、蒜末", "sauce": "奶油、鹽、黑胡椒、義式香料", "tip": "搭配啤酒或當配菜超適合，只要一個平底鍋 5 分鐘就能上桌。", "slot": "", "checked": false}, {"id": "xl_55", "code": "55", "name": "鐵板黑胡椒牛／豬肉", "category": "午晚餐", "ingredients": "牛肉片／豬肉片、洋蔥、甜椒、玉米筍", "sauce": "黑胡椒醬（市售瓶裝）、奶油", "tip": "鐵盤或平底鍋先爆香洋蔥，全部食材丟進去快炒，淋醬拌勻直接端上桌。", "slot": "", "checked": false}, {"id": "xl_56", "code": "56", "name": "紙包奶油鮭魚／鮮蝦", "category": "午晚餐", "ingredients": "鮭魚菲力／鮮蝦、洋蔥絲、蘑菇、檸檬片", "sauce": "奶油、鹽、黑胡椒、米酒", "tip": "用烘焙紙或鋁箔紙把食材包起來，放上卡式爐蓋鍋蓋悶 8 分鐘，完全不沾鍋。", "slot": "", "checked": false}, {"id": "xl_57", "code": "57", "name": "蒜頭蛤蜊雞湯", "category": "午晚餐", "ingredients": "雞腿肉塊、蛤蜊、蒜頭（整顆剥皮）、薑片、高麗菜", "sauce": "米酒、鹽", "tip": "", "slot": "", "checked": false}, {"id": "xl_58", "code": "58", "name": "麻油雞鍋", "category": "午晚餐", "ingredients": "雞腿肉塊、高麗菜、米血糕、菇類、薑片", "sauce": "黑麻油、米酒、鹽", "tip": "", "slot": "", "checked": false}, {"id": "xl_59", "code": "59", "name": "日式壽喜燒鍋", "category": "午晚餐", "ingredients": "牛肉片／豬肉片、白菜、豆腐、金針菇、香菇、洋蔥", "sauce": "壽喜燒醬汁、蛋（沾肉用）", "tip": "", "slot": "", "checked": false}, {"id": "xl_60", "code": "60", "name": "韓式部隊鍋", "category": "午晚餐", "ingredients": "火鍋肉片、午餐肉、德式香腸、泡菜、年糕、起司片、泡麵", "sauce": "韓式辣醬、味增／高湯", "tip": "", "slot": "", "checked": false}, {"id": "xl_61", "code": "61", "name": "酸菜白肉鍋", "category": "午晚餐", "ingredients": "五花豬肉片、酸菜調理包、凍豆腐、寬冬粉、貢丸", "sauce": "酸菜湯底、白胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_62", "code": "62", "name": "鹽蔥牛舌／燒肉片", "category": "午晚餐", "ingredients": "牛肉片／牛小排、洋蔥末、青蔥末", "sauce": "鹽、香油、黑胡椒、檸檬汁", "tip": "", "slot": "", "checked": false}, {"id": "xl_63", "code": "63", "name": "照燒雞腿排", "category": "午晚餐", "ingredients": "去骨雞腿排、花椰菜、玉米筍", "sauce": "醬油、味霖、糖、米酒", "tip": "", "slot": "", "checked": false}, {"id": "xl_64", "code": "64", "name": "檸檬香煎鮭魚", "category": "午晚餐", "ingredients": "鮭魚輪切／菲力、蘆筍／四季豆、檸檬片", "sauce": "鹽、黑胡椒、橄欖油", "tip": "", "slot": "", "checked": false}, {"id": "xl_65", "code": "65", "name": "蒜香奶油煎蝦", "category": "午晚餐", "ingredients": "鮮蝦（帶殼或開背）、蒜末、九層塔／蔥花", "sauce": "奶油、鹽、黑胡椒、米酒", "tip": "", "slot": "", "checked": false}, {"id": "xl_66", "code": "66", "name": "酒蒸蛤蜊", "category": "午晚餐", "ingredients": "蛤蜊、蒜片、薑絲、辣椒（可選）、九層塔", "sauce": "米酒、少許奶油／鹽", "tip": "", "slot": "", "checked": false}, {"id": "xl_67", "code": "67", "name": "西班牙橄欖油蒜蝦", "category": "午晚餐", "ingredients": "蝦仁／鮮蝦、蒜片、蘑菇、小番茄、法國麵包切片", "sauce": "橄欖油、鹽、黑胡椒、義大利香料", "tip": "", "slot": "", "checked": false}, {"id": "xl_68", "code": "68", "name": "醬燒金針菇牛肉捲", "category": "午晚餐", "ingredients": "火鍋牛肉片、金針菇", "sauce": "照燒醬／烤肉醬、白芝麻", "tip": "", "slot": "", "checked": false}, {"id": "xl_69", "code": "69", "name": "培根蘆筍／四季豆捲", "category": "午晚餐", "ingredients": "培根片、蘆筍／四季豆", "sauce": "黑胡椒、少許鹽", "tip": "", "slot": "", "checked": false}, {"id": "xl_70", "code": "70", "name": "塔香蛤蜊炒絲瓜", "category": "午晚餐", "ingredients": "絲瓜、蛤蜊、薑絲、九層塔", "sauce": "鹽、米酒", "tip": "", "slot": "", "checked": false}, {"id": "xl_71", "code": "71", "name": "椒鹽杏鮑菇", "category": "午晚餐", "ingredients": "杏鮑菇（切滾刀塊）、蒜末、青蔥", "sauce": "椒鹽粉、黑胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_72", "code": "72", "name": "起司烤玉米筍／櫛瓜", "category": "午晚餐", "ingredients": "帶殼玉米筍／櫛瓜切片、起司絲（可選）", "sauce": "奶油、椒鹽粉／義式香料", "tip": "", "slot": "", "checked": false}, {"id": "xl_73", "code": "73", "name": "三杯雞腿肉", "category": "午晚餐", "ingredients": "去骨雞腿肉切塊、蒜頭、薑片、九層塔、杏鮑菇", "sauce": "黑麻油、醬油、米酒、冰糖", "tip": "", "slot": "", "checked": false}, {"id": "xl_74", "code": "74", "name": "蔥爆牛肉／豬肉", "category": "午晚餐", "ingredients": "牛肉片／豬肉片、大量青蔥段、洋蔥絲", "sauce": "醬油、米酒、少許沙茶／糖", "tip": "", "slot": "", "checked": false}, {"id": "xl_75", "code": "75", "name": "紙包奶油綜合海鮮", "category": "午晚餐", "ingredients": "鯛魚片／透抽／鮮蝦、洋蔥、鴻喜菇、甜椒", "sauce": "奶油、檸檬汁、鹽、黑胡椒", "tip": "", "slot": "", "checked": false}, {"id": "xl_76", "code": "76", "name": "馬鈴薯燉肉", "category": "午晚餐", "ingredients": "豬肉塊／五花肉片、馬鈴薯、紅蘿蔔、洋蔥", "sauce": "醬油、味霖、糖、高湯", "tip": "", "slot": "", "checked": false}, {"id": "xl_77", "code": "77", "name": "烤棉花糖餅乾 (S'mores)", "category": "點心", "ingredients": "大顆棉花糖、消化餅乾、巧克力片", "sauce": "無", "tip": "營火或小爐烤微焦，夾進餅乾裡，氣氛滿分。", "slot": "", "checked": false}, {"id": "xl_78", "code": "78", "name": "鹽烤毛豆", "category": "點心", "ingredients": "冷凍熟毛豆", "sauce": "鹽、黑胡椒／七味粉", "tip": "退冰就能吃，或用平底鍋乾煸一下更香，是等待主餐前的救命開胃菜。", "slot": "", "checked": false}, {"id": "xl_79", "code": "79", "name": "香蕉巧克力吐司", "category": "點心", "ingredients": "吐司、香蕉、巧克力醬", "sauce": "無", "tip": "甜口味直接上，小孩最愛，也能消化吃不完的吐司。", "slot": "", "checked": false}];
+    const LUGGAGE_DEFS = [{"id": "t_1", "cat": "旅遊通用型", "floor": "3樓", "name": "健保卡", "default": true}, {"id": "t_2", "cat": "旅遊通用型", "floor": "3樓", "name": "身分證", "default": true}, {"id": "t_3", "cat": "旅遊通用型", "floor": "3樓", "name": "悠遊卡", "default": true}, {"id": "t_4", "cat": "旅遊通用型", "floor": "3樓", "name": "錢包", "default": true}, {"id": "t_5", "cat": "旅遊通用型", "floor": "3樓", "name": "手機 + 充電線", "default": true}, {"id": "t_6", "cat": "旅遊通用型", "floor": "3樓", "name": "盥洗包（牙刷、牙膏、沐浴乳、洗髮精、卸妝品、沐浴巾、垃圾袋×3、棉花棒、梳子／髮圈、保養品、化妝品、蜜乳、CD、刮鬍刀、毛巾、浴巾）", "default": true}, {"id": "t_7", "cat": "旅遊通用型", "floor": "3樓", "name": "吹風機", "default": true}, {"id": "t_8", "cat": "旅遊通用型", "floor": "3樓", "name": "衛生紙／衛生棉／濕紙巾", "default": true}, {"id": "t_9", "cat": "旅遊通用型", "floor": "3樓", "name": "掛衣服線 + 衣架×4", "default": true}, {"id": "t_10", "cat": "旅遊通用型", "floor": "3樓", "name": "簡易藥物包／耳溫槍／口服藥", "default": true}, {"id": "t_11", "cat": "旅遊通用型", "floor": "3樓", "name": "防蚊液", "default": true}, {"id": "t_12", "cat": "旅遊通用型", "floor": "3樓", "name": "孩子的背包 + 玩具", "default": true}, {"id": "t_13", "cat": "旅遊通用型", "floor": "3樓", "name": "零食包", "default": true}, {"id": "t_14", "cat": "旅遊通用型", "floor": "3樓", "name": "音箱", "default": true}, {"id": "t_15", "cat": "旅遊通用型", "floor": "3樓", "name": "投影機", "default": true}, {"id": "c_16", "cat": "露營用品", "floor": "1樓", "name": "帳篷（含雨衣）", "default": true}, {"id": "c_17", "cat": "露營用品", "floor": "1樓", "name": "大地墊×2", "default": true}, {"id": "c_18", "cat": "露營用品", "floor": "1樓", "name": "氣墊床×2 + 床包", "default": true}, {"id": "c_19", "cat": "露營用品", "floor": "1樓", "name": "打氣機(帳篷用)", "default": true}, {"id": "c_20", "cat": "露營用品", "floor": "1樓", "name": "打氣機(氣墊床用)", "default": true}, {"id": "c_21", "cat": "露營用品", "floor": "1樓", "name": "睡袋×4", "default": true}, {"id": "c_22", "cat": "露營用品", "floor": "1樓", "name": "露營椅×4", "default": true}, {"id": "c_23", "cat": "露營用品", "floor": "1樓", "name": "露營桌×2", "default": true}, {"id": "c_24", "cat": "露營用品", "floor": "1樓", "name": "小推車", "default": true}, {"id": "c_25", "cat": "露營用品", "floor": "1樓", "name": "戰術帶", "default": true}, {"id": "c_26", "cat": "露營用品", "floor": "1樓", "name": "電器箱（燈具 + 燈條 + 延長線×2 + 營釘）", "default": true}, {"id": "c_27", "cat": "露營用品", "floor": "1樓", "name": "電風扇（1大1小）", "default": true}, {"id": "c_28", "cat": "露營用品", "floor": "1樓", "name": "防蚊香", "default": true}, {"id": "c_29", "cat": "露營用品", "floor": "1樓", "name": "手電筒", "default": true}, {"id": "c_30", "cat": "露營用品", "floor": "1樓", "name": "餐廚箱（卡式爐）", "default": true}, {"id": "c_31", "cat": "露營用品", "floor": "1樓", "name": "瓦斯罐", "default": true}, {"id": "c_31b", "cat": "露營用品", "floor": "1樓", "name": "暖氣機", "default": true}, {"id": "c_31c", "cat": "露營用品", "floor": "1樓", "name": "電暖墊", "default": true}, {"id": "c_32", "cat": "露營用品", "floor": "2樓", "name": "環保餐具組（餐具組 + 洗碗精 + 小抹布）", "default": true}, {"id": "c_33", "cat": "露營用品", "floor": "2樓", "name": "折疊桶 + 冰箱", "default": true}, {"id": "c_34", "cat": "露營用品", "floor": "2樓", "name": "勺子、鍋子", "default": true}, {"id": "c_35", "cat": "露營用品", "floor": "2樓", "name": "大保鮮盒", "default": true}, {"id": "c_36", "cat": "露營用品", "floor": "2樓", "name": "日本鐵盤", "default": true}, {"id": "c_37", "cat": "露營用品", "floor": "2樓", "name": "水壺（2小2大）", "default": true}, {"id": "c_38", "cat": "露營用品", "floor": "2樓", "name": "飲用備用水（2桶）", "default": true}, {"id": "c_39", "cat": "露營用品", "floor": "2樓", "name": "茶包", "default": true}, {"id": "c_40", "cat": "露營用品", "floor": "2樓", "name": "調味料（醬油、糖、鹽、油、味霖、昆布、香菇、辣椒、胡椒）", "default": true}, {"id": "c_41", "cat": "露營用品", "floor": "2樓", "name": "食材", "default": true}, {"id": "w_42", "cat": "玩水類", "floor": "3樓", "name": "浮潛衣或泳衣", "default": true}, {"id": "w_43", "cat": "玩水類", "floor": "1樓", "name": "SUP 打氣機", "default": true}, {"id": "w_44", "cat": "玩水類", "floor": "1樓", "name": "SUP", "default": true}, {"id": "w_45", "cat": "玩水類", "floor": "3樓", "name": "2小衣服 2套", "default": true}, {"id": "w_46", "cat": "玩水類", "floor": "3樓", "name": "浴巾×4", "default": true}, {"id": "w_47", "cat": "玩水類", "floor": "3樓", "name": "沐浴用品 2份", "default": true}, {"id": "w_48", "cat": "玩水類", "floor": "3樓", "name": "吹風機", "default": true}, {"id": "w_49", "cat": "玩水類", "floor": "2樓", "name": "垃圾袋（2小）", "default": true}, {"id": "w_50", "cat": "玩水類", "floor": "3樓", "name": "浮潛專用包（分二包）", "default": true}];
+
+    const CLOTHES_DEFS = [
+      { id: "shirt", name: "衣服", type: "byDays", defaultOn: true, extraDefault: false, unit: "件" },
+      { id: "pants", name: "褲子", type: "byDays", defaultOn: true, extraDefault: false, unit: "件" },
+      { id: "underwear", name: "內衣+內褲", type: "byDays", defaultOn: true, extraDefault: false, unit: "套" },
+      { id: "socks", name: "襪子", type: "byDays", defaultOn: true, extraDefault: false, unit: "雙" },
+      { id: "towel_cap", name: "毛巾/髮帽", type: "fixed", defaultOn: true, fixedText: "各2件", perPerson: { mom: "2毛巾+2髮帽", dad: "2毛巾", bro: "2毛巾", sis: "2毛巾+2髮帽" } },
+      { id: "sleeves", name: "袖套", type: "fixed", defaultOn: false, fixedText: "各1組", perPerson: { mom: "1組", dad: "1組", bro: "1組", sis: "1組" } },
+      { id: "hat", name: "帽子", type: "fixed", defaultOn: true, fixedText: "各1頂", perPerson: { mom: "1頂", dad: "1頂", bro: "1頂", sis: "1頂" } },
+      { id: "scarf_gloves", name: "圍巾+手套", type: "weather", defaultOn: true, fixedText: "各1組", perPerson: { mom: "1組", dad: "1組", bro: "1組", sis: "1組" } },
+      { id: "thin_jacket", name: "薄外套", type: "fixed", defaultOn: true, fixedText: "各1件", perPerson: { mom: "1件", dad: "1件", bro: "1件", sis: "1件" } },
+      { id: "thick_jacket", name: "厚外套", type: "weather", defaultOn: true, fixedText: "各1件", perPerson: { mom: "1件", dad: "1件", bro: "1件", sis: "1件" } },
+      { id: "vest", name: "背心", type: "weather", defaultOn: true, fixedText: "各1件", perPerson: { mom: "1件", dad: "1件", bro: "1件", sis: "1件" } },
+      { id: "shoes", name: "鞋/拖鞋", type: "fixed", defaultOn: true, fixedText: "依成員配置", perPerson: { mom: "1雙+1拖", dad: "1洞", bro: "1洞", sis: "1雙+1拖" } },
+      { id: "swimsuit", name: "泳衣", type: "water", defaultOn: false, fixedText: "各1套", perPerson: { mom: "1套", dad: "1套", bro: "1套", sis: "1套" } }
+    ];
+
+    const defaultClothesState = {};
+    CLOTHES_DEFS.forEach(c => {
+      defaultClothesState[c.id] = { checked: c.defaultOn, extra: c.extraDefault || false };
+    });
+
+    const defaultLuggageState = {};
+    LUGGAGE_DEFS.forEach(item => {
+      defaultLuggageState[item.id] = item.default;
+    });
+
+    const state = {
+      startDate: "2027-01-01",
+      days: 3,
+      location: "高雄市那瑪夏區",
+      groupMode: "family4",
+      modes: { travel: false, camping: true, water: false },
+      mealFilter: "all",
+      mealSearch: "",
+      meals: JSON.parse(JSON.stringify(EXCEL_MEALS)),
+      clothes: defaultClothesState,
+      luggage: defaultLuggageState,
+      customLuggage: [],
+      pantryChecked: {},
+      packedItems: {},
+      weather: { climate: "冬季山區偏冷／早晚溫差大", temp: "11°C ~ 24°C", rain: "15%", cold: true, hot: false }
+    };
+
+    const STORAGE_KEY = "butler_packing_app_v11_updated";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          Object.assign(state, parsed);
+          if (!state.meals || state.meals.length < 10) state.meals = JSON.parse(JSON.stringify(EXCEL_MEALS));
+          CLOTHES_DEFS.forEach(c => {
+            if (!state.clothes[c.id]) state.clothes[c.id] = { checked: c.defaultOn, extra: false };
+          });
+          LUGGAGE_DEFS.forEach(item => {
+            if (typeof state.luggage[item.id] !== "boolean") state.luggage[item.id] = item.default;
+          });
+          if (!Array.isArray(state.customLuggage)) state.customLuggage = [];
+          if (!state.pantryChecked || typeof state.pantryChecked !== "object") state.pantryChecked = {};
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function estimateSeasonalWeather(loc, dateStr) {
+      const m = new Date(dateStr + "T00:00:00").getMonth() + 1;
+      const isMountain = /那瑪夏|阿里山|清境|魚池|杉林溪|山/.test(loc);
+      const isTropical = /檳城|蘭卡威|墾丁|恆春|綠島|小琉球/.test(loc);
+      if (isTropical) return { climate: "熱帶晴朗／海風大", temp: "26°C ~ 32°C", rain: "20%", cold: false, hot: true };
+      if (m <= 2 || m === 12) {
+        return isMountain
+          ? { climate: "冬季山區偏冷／早晚溫差大", temp: "11°C ~ 24°C", rain: "15%", cold: true, hot: false }
+          : { climate: "涼爽微風／局部雲量", temp: "16°C ~ 25°C", rain: "20%", cold: false, hot: false };
+      }
+      if (m >= 6 && m <= 9) return { climate: "炎熱高溫／午後雷陣雨機率", temp: "26°C ~ 34°C", rain: "45%", cold: false, hot: true };
+      return { climate: "舒適宜人／多雲時晴", temp: "20°C ~ 29°C", rain: "25%", cold: false, hot: false };
+    }
+
+    async function fetchWeather() {
+      const loc = state.location.trim();
+      const fallback = estimateSeasonalWeather(loc, state.startDate);
+      const coord = LOC_COORDS[loc];
+      if (!coord) {
+        state.weather = fallback;
+        renderWeather("已依地點類型與月份估算氣候");
+        return;
+      }
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coord.lat}&longitude=${coord.lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&start_date=${state.startDate}&end_date=${addDays(state.startDate, state.days - 1)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("out of range");
+        const data = await res.json();
+        if (data.daily && data.daily.temperature_2m_min?.length) {
+          const minT = Math.round(Math.min(...data.daily.temperature_2m_min));
+          const maxT = Math.round(Math.max(...data.daily.temperature_2m_max));
+          const rain = Math.max(...(data.daily.precipitation_probability_max || [20]));
+          state.weather = {
+            climate: coord.type === "mountain" ? "山區即時預報" : "區域即時預報",
+            temp: `${minT}°C ~ ${maxT}°C`,
+            rain: `${rain}%`,
+            cold: minT <= 15,
+            hot: maxT >= 30
+          };
+          renderWeather("已同步 Open-Meteo 預報資料");
+          return;
+        }
+      } catch (e) {}
+      state.weather = fallback;
+      renderWeather("超出即時預報天數或離線，已自動帶入季節與地形氣候估算");
+    }
+
+    function addDays(dateStr, offset) {
+      const d = new Date(dateStr + "T00:00:00");
+      d.setDate(d.getDate() + offset);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function renderWeather(msg) {
+      document.getElementById("weather-title").textContent = `${state.location}（${state.startDate} 起 ${state.days} 天）`;
+      if (msg) document.getElementById("weather-note").textContent = msg;
+      document.getElementById("w-climate").textContent = `氣候：${state.weather.climate}`;
+      document.getElementById("w-temp").textContent = `溫度：${state.weather.temp}`;
+      document.getElementById("w-rain").textContent = `降雨機率：${state.weather.rain}`;
+    }
+
+    function renderMeals() {
+      const wrap = document.getElementById("meal-list");
+      document.getElementById("camping-meals-card").style.display = state.modes.camping ? "block" : "none";
+
+      const selectedCount = state.meals.filter(m => m.checked).length;
+      document.querySelectorAll("#meal-filter-bar .pill[data-cat]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.cat === state.mealFilter);
+        if (btn.dataset.cat === "all") btn.textContent = `全部 (${state.meals.length})`;
+        if (btn.dataset.cat === "selected") btn.textContent = `只看已選 (${selectedCount})`;
+      });
+
+      const kw = (state.mealSearch || "").trim().toLowerCase();
+      const rows = state.meals
+        .map((m, idx) => ({ m, idx }))
+        .filter(({ m }) => {
+          if (state.mealFilter === "selected") return m.checked;
+          if (state.mealFilter !== "all" && m.category !== state.mealFilter) return false;
+          if (!kw) return true;
+          return `${m.name} ${m.ingredients} ${m.sauce} ${m.category} ${m.slot}`.toLowerCase().includes(kw);
+        });
+
+      wrap.innerHTML = rows.map(({ m, idx }) => `
+        <div class="meal-row ${m.checked ? "selected-row" : ""}">
+          <input type="checkbox" ${m.checked ? "checked" : ""} data-meal-check="${idx}" />
+          <span><strong style="color:var(--lavender-deep);font-size:0.8rem;">[${m.category}]</strong> <strong>${m.name}</strong></span>
+          <span style="color:var(--muted);font-size:0.85rem;">${m.ingredients || "—"}</span>
+          <span style="color:#69657a;font-size:0.82rem;">${[m.sauce, m.tip].filter(Boolean).join("｜") || "—"}</span>
+          <select data-meal-slot="${idx}">
+            <option value="">— 選擇餐次 —</option>
+            ${["D1早餐","D1午餐","D1晚餐","D2早餐","D2午餐","D2晚餐","D3早餐","D3午餐","D3晚餐","點心"].map(opt => `<option value="${opt}" ${m.slot === opt ? "selected" : ""}>${opt}</option>`).join("")}
+          </select>
+        </div>
+      `).join("") || `<div style="padding:18px;text-align:center;color:var(--muted);">沒有符合條件的菜色。</div>`;
+
+      wrap.querySelectorAll("[data-meal-check]").forEach(el => {
+        el.addEventListener("change", () => {
+          state.meals[el.dataset.mealCheck].checked = el.checked;
+          saveState();
+          renderMeals();
+          renderOutput();
+        });
+      });
+      wrap.querySelectorAll("[data-meal-slot]").forEach(el => {
+        el.addEventListener("change", () => {
+          state.meals[el.dataset.mealSlot].slot = el.value;
+          saveState();
+          renderOutput();
+        });
+      });
+    }
+
+    function renderClothesSection() {
+      const days = Math.max(1, Number(state.days) || 1);
+      const configWrap = document.getElementById("clothes-config");
+
+      configWrap.innerHTML = CLOTHES_DEFS.map(def => {
+        const st = state.clothes[def.id] || { checked: def.defaultOn, extra: false };
+        const qty = def.type === "byDays" ? days + (st.extra ? 1 : 0) : null;
+        return `
+          <div class="clothes-item-card ${st.checked ? "checked" : ""}">
+            <label class="clothes-main-label">
+              <input type="checkbox" data-cl-check="${def.id}" ${st.checked ? "checked" : ""} />
+              <span>${def.name}</span>
+            </label>
+            ${def.type === "byDays" ? `
+              <label class="clothes-sub-label">
+                <input type="checkbox" data-cl-extra="${def.id}" ${st.extra ? "checked" : ""} />
+                <span>多備一件（+1）</span>
+              </label>
+              <div class="clothes-qty-note">每人數量：<strong>${qty} ${def.unit}</strong>（依 ${days} 天計算）</div>
+            ` : `
+              <div class="clothes-qty-note">預設：${def.fixedText}</div>
+            `}
+          </div>
+        `;
+      }).join("");
+
+      configWrap.querySelectorAll("[data-cl-check]").forEach(el => {
+        el.addEventListener("change", () => {
+          state.clothes[el.dataset.clCheck].checked = el.checked;
+          saveState();
+          renderClothesSection();
+          renderOutput();
+        });
+      });
+      configWrap.querySelectorAll("[data-cl-extra]").forEach(el => {
+        el.addEventListener("change", () => {
+          state.clothes[el.dataset.clExtra].extra = el.checked;
+          saveState();
+          renderClothesSection();
+          renderOutput();
+        });
+      });
+
+      const activeDefs = CLOTHES_DEFS.filter(def => state.clothes[def.id]?.checked);
+      const tableWrap = document.getElementById("clothes-summary-table");
+      if (activeDefs.length === 0) {
+        tableWrap.innerHTML = `<div class="note">尚未勾選任何衣物項目。</div>`;
+        return;
+      }
+
+      tableWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th style="text-align:left;">品項</th>
+              <th>媽</th>
+              <th>爸</th>
+              <th>哥</th>
+              <th>妹</th>
+              <th>備註</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${activeDefs.map(def => {
+              const st = state.clothes[def.id];
+              if (def.type === "byDays") {
+                const qty = days + (st.extra ? 1 : 0);
+                const label = `${qty} ${def.unit}`;
+                return `
+                  <tr>
+                    <td><strong>${def.name}</strong></td>
+                    <td class="num">${label}</td>
+                    <td class="num">${label}</td>
+                    <td class="num">${label}</td>
+                    <td class="num">${label}</td>
+                    <td>${days} 天${st.extra ? "（已多備 1 件）" : ""}</td>
+                  </tr>
+                `;
+              }
+              return `
+                <tr>
+                  <td><strong>${def.name}</strong></td>
+                  <td class="num">${def.perPerson.mom}</td>
+                  <td class="num">${def.perPerson.dad}</td>
+                  <td class="num">${def.perPerson.bro}</td>
+                  <td class="num">${def.perPerson.sis}</td>
+                  <td>${def.type === "weather" && state.weather.cold ? "低溫建議攜帶" : def.fixedText}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderLuggageConfig() {
+      const wrap = document.getElementById("luggage-config");
+      const cats = [
+        { key: "旅遊通用型", cls: "cat-travel", show: true },
+        { key: "露營用品", cls: "cat-camping", show: state.modes.camping },
+        { key: "玩水類", cls: "cat-water", show: state.modes.water }
+      ];
+
+      wrap.innerHTML = cats.filter(c => c.show).map(c => {
+        const items = LUGGAGE_DEFS.filter(i => i.cat === c.key);
+        const checkedCount = items.filter(i => state.luggage[i.id]).length;
+        return `
+          <div class="luggage-cat-box ${c.cls}">
+            <h3>
+              <span>${c.key}</span>
+              <span style="font-size:0.8rem;font-weight:600;">${checkedCount}/${items.length}</span>
+            </h3>
+            ${items.map(item => `
+              <label class="check-item">
+                <input type="checkbox" data-lug-id="${item.id}" ${state.luggage[item.id] ? "checked" : ""} />
+                <span><span class="floor-tag">${item.floor}</span>${item.name}</span>
+              </label>
+            `).join("")}
+          </div>
+        `;
+      }).join("");
+
+      wrap.querySelectorAll("[data-lug-id]").forEach(el => {
+        el.addEventListener("change", () => {
+          state.luggage[el.dataset.lugId] = el.checked;
+          saveState();
+          renderLuggageConfig();
+          renderOutput();
+        });
+      });
+
+      const customWrap = document.getElementById("custom-lug-list");
+      if (customWrap) {
+        if (!state.customLuggage.length) {
+          customWrap.innerHTML = "";
+        } else {
+          customWrap.innerHTML = state.customLuggage.map((item, idx) => `
+            <span class="pantry-chip in-home">
+              <input type="checkbox" data-clug-chk="${idx}" ${item.checked ? "checked" : ""} />
+              <span class="floor-tag" style="margin-right:2px;">${item.floor}</span>
+              <span>${item.name}</span>
+              <button type="button" data-clug-del="${idx}" style="border:none;background:transparent;padding:0 4px;box-shadow:none;color:#a15235;font-size:0.85rem;">刪除</button>
+            </span>
+          `).join("");
+          customWrap.querySelectorAll("[data-clug-chk]").forEach(el => {
+            el.addEventListener("change", () => {
+              state.customLuggage[el.dataset.clugChk].checked = el.checked;
+              saveState();
+              renderOutput();
+            });
+          });
+          customWrap.querySelectorAll("[data-clug-del]").forEach(el => {
+            el.addEventListener("click", () => {
+              state.customLuggage.splice(Number(el.dataset.clugDel), 1);
+              saveState();
+              renderLuggageConfig();
+              renderOutput();
+            });
+          });
+        }
+      }
+    }
+
+    function renderOutput() {
+      const floorOrder = ["3樓", "2樓", "1樓"];
+      const activeCats = new Set(["旅遊通用型"]);
+      if (state.modes.camping) activeCats.add("露營用品");
+      if (state.modes.water) activeCats.add("玩水類");
+
+      const byFloor = { "3樓": [], "2樓": [], "1樓": [] };
+      LUGGAGE_DEFS.forEach(item => {
+        if (activeCats.has(item.cat) && state.luggage[item.id]) {
+          const targetFloor = byFloor[item.floor] ? item.floor : "3樓"; byFloor[targetFloor].push(`${item.name}`);
+        }
+      });
+      (state.customLuggage || []).forEach(item => {
+        if (item.checked && byFloor[item.floor]) {
+          byFloor[item.floor].push(`${item.name}`);
+        }
+      });
+
+      const floorClassMap = { "3樓": "floor-3", "2樓": "floor-2", "1樓": "floor-1" };
+      const out = document.getElementById("checklist-output");
+      out.innerHTML = floorOrder.map(fl => {
+        const items = byFloor[fl];
+        return `
+          <div class="section-box ${floorClassMap[fl]}">
+            <h3>${fl}（${items.length} 項）</h3>
+            ${items.length === 0 ? `<div class="note">此樓層目前沒有勾選的物品。</div>` : items.map((txt, i) => {
+              const id = `${fl}_${i}`;
+              const checked = !!state.packedItems[id];
+              return `<label class="check-item"><input type="checkbox" data-pack="${id}" ${checked ? "checked" : ""} /><span>${txt}</span></label>`;
+            }).join("")}
+          </div>
+        `;
+      }).join("");
+
+      out.querySelectorAll("[data-pack]").forEach(el => {
+        el.addEventListener("change", () => {
+          state.packedItems[el.dataset.pack] = el.checked;
+          saveState();
+        });
+      });
+
+      const SLOT_ORDER = [
+        "D1早餐", "D1午餐", "D1晚餐", "D1點心",
+        "D2早餐", "D2午餐", "D2晚餐", "D2點心",
+        "D3早餐", "D3午餐", "D3晚餐", "D3點心", "點心"
+      ];
+      function slotRank(m) {
+        const s = (m.slot || "").trim().replace(/\s+/g, "").toUpperCase();
+        const exact = SLOT_ORDER.findIndex(k => k.toUpperCase() === s);
+        if (exact !== -1) return exact;
+        if (s.includes("D1") && s.includes("早餐")) return 0;
+        if (s.includes("D1") && s.includes("午餐")) return 1;
+        if (s.includes("D1") && s.includes("晚餐")) return 2;
+        if (s.includes("D1") && s.includes("點心")) return 3;
+        if (s.includes("D2") && s.includes("早餐")) return 4;
+        if (s.includes("D2") && s.includes("午餐")) return 5;
+        if (s.includes("D2") && s.includes("晚餐")) return 6;
+        if (s.includes("D2") && s.includes("點心")) return 7;
+        if (s.includes("D3") && s.includes("早餐")) return 8;
+        if (s.includes("D3") && s.includes("午餐")) return 9;
+        if (s.includes("D3") && s.includes("晚餐")) return 10;
+        if (s.includes("點心") || m.category === "點心") return 11;
+        return 99;
+      }
+
+      const selectedMeals = state.meals.filter(m => m.checked).slice().sort((a, b) => slotRank(a) - slotRank(b));
+      const wrap = document.getElementById("menu-table-wrap");
+      const pantryWrap = document.getElementById("pantry-checklist-wrap");
+
+      if (!state.modes.camping || selectedMeals.length === 0) {
+        wrap.innerHTML = `<p class="note">${state.modes.camping ? "尚未勾選任何露營餐點，請至第 2 區塊勾選菜色。" : "目前未勾選「露營」形式，如需菜單與食材表請勾選露營。"}</p>`;
+      } else {
+        wrap.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>餐次備註</th><th>餐別</th><th>菜名</th><th>主要食材</th><th>調味料／小撇步</th></tr>
+            </thead>
+            <tbody>
+              ${selectedMeals.map(m => `
+                <tr>
+                  <td><strong>${m.slot || "未備註"}</strong></td>
+                  <td>${m.category}</td>
+                  <td><strong>${m.name}</strong></td>
+                  <td>${m.ingredients || "—"}</td>
+                  <td>${[m.sauce, m.tip].filter(Boolean).join("｜") || "—"}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
+      }
+
+      // 採買食材清單：固定調味料 + 所選菜色所有食材
+      const FIXED_SEASONINGS = ["醬油", "糖", "鹽", "油", "味霖", "昆布", "香菇", "辣椒", "胡椒"];
+      const allIngSet = new Set(FIXED_SEASONINGS);
+      if (state.modes.camping) {
+        selectedMeals.forEach(m => {
+          `${m.ingredients || ""}、${m.sauce || ""}`.split(/[、,，／/＋+；;]+/).forEach(tok => {
+            const clean = tok.replace(/[（(][^）)]*[）)]/g, "").trim();
+            if (clean && clean !== "無" && clean !== "水" && clean !== "—" && clean !== "依需求準備") {
+              allIngSet.add(clean);
+            }
+          });
+        });
+      }
+      const allIngs = Array.from(allIngSet);
+      const inHome = allIngs.filter(x => !!state.pantryChecked[x]);
+      const toBuy = allIngs.filter(x => !state.pantryChecked[x]);
+
+      if (pantryWrap) {
+        pantryWrap.innerHTML = `
+          <div class="pantry-chips">
+            ${allIngs.map(item => `
+              <label class="pantry-chip ${state.pantryChecked[item] ? "in-home" : ""}">
+                <input type="checkbox" data-pantry="${item}" ${state.pantryChecked[item] ? "checked" : ""} />
+                <span>${item}</span>
+              </label>
+            `).join("")}
+          </div>
+          <div class="grocery-grid">
+            <div class="grocery-box pantry">
+              <h3>家中現有（${inHome.length} 項）</h3>
+              ${inHome.length ? inHome.map(item => `<div class="print-check-item"><span class="box-symbol">☐</span><span>${item}</span></div>`).join("") : `<div class="note">尚未勾選家中現有食材。</div>`}
+            </div>
+            <div class="grocery-box tobuy">
+              <h3>需去採買（${toBuy.length} 項）</h3>
+              ${toBuy.length ? toBuy.map(item => `<div class="print-check-item"><span class="box-symbol">☐</span><span>${item}</span></div>`).join("") : `<div class="note">全部皆已在家中備齊。</div>`}
+            </div>
+          </div>
+        `;
+        pantryWrap.querySelectorAll("[data-pantry]").forEach(el => {
+          el.addEventListener("change", () => {
+            state.pantryChecked[el.dataset.pantry] = el.checked;
+            saveState();
+            renderOutput();
+          });
+        });
+      }
+    }
+
+    function syncInputsFromState() {
+      document.getElementById("start-date").value = state.startDate;
+      document.getElementById("days").value = state.days;
+      document.getElementById("location").value = state.location;
+      document.getElementById("group-mode").value = state.groupMode;
+      ["travel", "camping", "water"].forEach(k => {
+        const chk = document.getElementById(`mode-${k}`);
+        chk.checked = !!state.modes[k];
+        chk.closest(".pill").classList.toggle("active", !!state.modes[k]);
+      });
+    }
+
+    function bindEvents() {
+      document.getElementById("start-date").addEventListener("change", e => { state.startDate = e.target.value; saveState(); fetchWeather(); });
+      document.getElementById("days").addEventListener("change", e => {
+        state.days = Math.max(1, Number(e.target.value) || 1);
+        saveState();
+        fetchWeather();
+        renderClothesSection();
+        renderOutput();
+      });
+      document.getElementById("location").addEventListener("change", e => { state.location = e.target.value; saveState(); fetchWeather(); });
+      document.getElementById("group-mode").addEventListener("change", e => { state.groupMode = e.target.value; saveState(); renderOutput(); });
+
+      document.querySelectorAll(".pill[data-mode]").forEach(pill => {
+        pill.addEventListener("click", () => {
+          const mode = pill.dataset.mode;
+          state.modes[mode] = !state.modes[mode];
+          syncInputsFromState();
+          saveState();
+          renderMeals();
+          renderLuggageConfig();
+          renderOutput();
+        });
+      });
+
+      document.querySelectorAll("#meal-filter-bar .pill[data-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.mealFilter = btn.dataset.cat;
+          saveState();
+          renderMeals();
+        });
+      });
+
+      document.getElementById("meal-search").addEventListener("input", e => {
+        state.mealSearch = e.target.value;
+        renderMeals();
+      });
+
+      document.getElementById("btn-add-meal").addEventListener("click", () => {
+        const name = document.getElementById("new-meal-name").value.trim();
+        if (!name) return;
+        state.meals.unshift({
+          id: "custom_" + Date.now(),
+          code: "新增",
+          name,
+          category: document.getElementById("new-meal-cat").value,
+          ingredients: document.getElementById("new-meal-ing").value.trim() || "依需求準備",
+          sauce: document.getElementById("new-meal-sauce").value.trim() || "",
+          tip: "臨時新增",
+          slot: document.getElementById("new-meal-slot").value.trim() || "待定",
+          checked: true
+        });
+        document.getElementById("new-meal-name").value = "";
+        document.getElementById("new-meal-ing").value = "";
+        document.getElementById("new-meal-sauce").value = "";
+        document.getElementById("new-meal-slot").value = "";
+        saveState();
+        renderMeals();
+        renderOutput();
+      });
+
+      document.getElementById("btn-add-lug").addEventListener("click", () => {
+        const name = document.getElementById("new-lug-name").value.trim();
+        const floor = document.getElementById("new-lug-floor").value;
+        if (!name) return;
+        state.customLuggage.push({
+          id: "clug_" + Date.now(),
+          floor,
+          name,
+          checked: true
+        });
+        document.getElementById("new-lug-name").value = "";
+        saveState();
+        renderLuggageConfig();
+        renderOutput();
+      });
+
+      document.getElementById("btn-generate").addEventListener("click", () => {
+        fetchWeather();
+        renderMeals();
+        renderClothesSection();
+        renderLuggageConfig();
+        renderOutput();
+      });
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
+      document.getElementById("btn-export").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `packing-${state.startDate}-${state.location}.json`;
+        a.click();
+      });
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      });
+    }
+
+    loadState();
+    syncInputsFromState();
+    bindEvents();
+    renderMeals();
+    renderClothesSection();
+    renderLuggageConfig();
+    renderOutput();
+    fetchWeather();
+  </script>
+</body>
+</html>
